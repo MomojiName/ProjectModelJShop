@@ -1,0 +1,1184 @@
+openapi: 3.0.4
+
+info:
+  title: Model JSHOP API
+  description: API Document for Model JSHOP Backend using Node.js, Express.js and PostgreSQL
+  version: 0.2
+
+servers:
+  - url: http://localhost:3000/
+
+tags:
+  - name: Products
+    description: Public product endpoints
+  - name: Admin Only
+    description: Product endpoints for admin only
+  - name: Members
+    description: Member and profile endpoints
+  - name: Member Admin
+    description: Admin endpoints for member management
+  - name: Carts
+    description: Cart management endpoints
+  - name: Cart Admin
+    description: Admin endpoints for cart history
+  - name: Master Data
+    description: Brand and product type endpoints
+
+paths:
+  /products:
+    get:
+      tags:
+        - Products
+      summary: Get all products
+      description: Returns a list of all products.
+      responses:
+        '200':
+          description: Product list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '500':
+          description: Server error
+
+    post:
+      tags:
+        - Admin Only
+      summary: Create product
+      description: Create a new product with image upload.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductMultipartInput'
+      responses:
+        '200':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '500':
+          description: Server error
+
+  /products/three:
+    get:
+      tags:
+        - Products
+      summary: Get three products
+      description: Returns first three products.
+      responses:
+        '200':
+          description: Three products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '500':
+          description: Server error
+
+  /products/search/{id}:
+    get:
+      tags:
+        - Products
+      summary: Search product
+      description: Search product by id, name, or remark.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product id or keyword
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Search result
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '500':
+          description: Server error
+
+  /products/brand/{id}:
+    get:
+      tags:
+        - Products
+      summary: Get products by brand
+      description: Returns products filtered by brand id.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Brand id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product list by brand
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+        '500':
+          description: Server error
+
+  /products/{id}:
+    get:
+      tags:
+        - Products
+      summary: Get product by ID
+      description: Returns product detail by product id.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product id
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Product detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+        '500':
+          description: Server error
+
+    put:
+      tags:
+        - Admin Only
+      summary: Update product
+      description: Update product by id and optionally upload a new image.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product id
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductMultipartInput'
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductUpdateResponse'
+        '404':
+          description: Product not found
+        '500':
+          description: Server error
+
+    delete:
+      tags:
+        - Admin Only
+      summary: Delete product
+      description: Delete product by id.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Product id
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Product deleted
+        '404':
+          description: Product not found
+        '500':
+          description: Server error
+
+  /brands:
+    get:
+      tags:
+        - Master Data
+      summary: Get all brands
+      description: Returns all brands.
+      responses:
+        '200':
+          description: Brand list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Brand'
+        '500':
+          description: Server error
+
+  /types:
+    get:
+      tags:
+        - Master Data
+      summary: Get all product types
+      description: Returns all product types.
+      responses:
+        '200':
+          description: Product type list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductType'
+        '500':
+          description: Server error
+
+  /members:
+    post:
+      tags:
+        - Members
+      summary: Register member
+      description: Create a new member account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberRegister'
+      responses:
+        '200':
+          description: Member created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberRegisterResponse'
+        '500':
+          description: Server error
+
+  /members/login:
+    post:
+      tags:
+        - Members
+      summary: Login member
+      description: Login with member credentials.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberLogin'
+      responses:
+        '200':
+          description: Login success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberLoginResponse'
+        '401':
+          description: Login failed
+        '422':
+          description: Missing loginName or password
+        '500':
+          description: Server error
+
+  /members/detail:
+    get:
+      tags:
+        - Members
+      summary: Get member detail
+      description: Returns current logged in member detail.
+      responses:
+        '200':
+          description: Member detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberDetailResponse'
+        '401':
+          description: No member token
+        '500':
+          description: Server error
+
+  /members/logout:
+    get:
+      tags:
+        - Members
+      summary: Logout member
+      description: Logout current member.
+      responses:
+        '200':
+          description: Logout success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberLogoutResponse'
+
+  /members/upload-avatar:
+    post:
+      tags:
+        - Members
+      summary: Upload avatar
+      description: Upload member avatar image.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                avatar:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Avatar uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadAvatarResponse'
+        '500':
+          description: Server error
+
+  /members/update-profile:
+    post:
+      tags:
+        - Members
+      summary: Update profile
+      description: Update member profile with name, password and avatar.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MemberUpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicMemberMessageResponse'
+        '500':
+          description: Server error
+
+  /members/all:
+    get:
+      tags:
+        - Member Admin
+      summary: Get all members
+      description: Admin only. Returns all members for role management.
+      responses:
+        '200':
+          description: Member list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MemberAdminRow'
+        '401':
+          description: No token
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+
+  /members/update-role:
+    post:
+      tags:
+        - Member Admin
+      summary: Update member role
+      description: Admin only. Update member role to admin or member.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMemberRoleRequest'
+      responses:
+        '200':
+          description: Role updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateMemberRoleResponse'
+        '400':
+          description: Invalid request body
+        '401':
+          description: No token
+        '403':
+          description: Forbidden
+        '404':
+          description: Member not found
+        '500':
+          description: Server error
+
+  /carts/chkcart:
+    post:
+      tags:
+        - Carts
+      summary: Check cart
+      description: Check whether unfinished cart exists for customer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartCustomerRequest'
+      responses:
+        '200':
+          description: Cart status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckCartResponse'
+        '500':
+          description: Server error
+
+  /carts/addcart:
+    post:
+      tags:
+        - Carts
+      summary: Create cart
+      description: Create a new cart for customer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartCustomerRequest'
+      responses:
+        '200':
+          description: Cart created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddCartResponse'
+        '500':
+          description: Server error
+
+  /carts/addcartdtl:
+    post:
+      tags:
+        - Carts
+      summary: Add cart detail
+      description: Add product into cart detail.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartDetailRequest'
+      responses:
+        '200':
+          description: Cart detail added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddCartDtlResponse'
+        '500':
+          description: Server error
+
+  /carts/sumcart/{id}:
+    get:
+      tags:
+        - Carts
+      summary: Sum cart
+      description: Get cart summary by cart id.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Cart id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cart summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartSummaryResponse'
+        '500':
+          description: Server error
+
+  /carts/getcart/{id}:
+    get:
+      tags:
+        - Carts
+      summary: Get cart
+      description: Get cart by cart id.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Cart id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cart data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CartData'
+        '500':
+          description: Server error
+
+  /carts/getcartdtl/{id}:
+    get:
+      tags:
+        - Carts
+      summary: Get cart detail
+      description: Get cart detail by cart id.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Cart id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cart detail list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CartDetailRow'
+        '500':
+          description: Server error
+
+  /carts/getcartbycus:
+    post:
+      tags:
+        - Carts
+      summary: Get cart by customer
+      description: Get cart list by customer id.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartByCustomerRequest'
+      responses:
+        '200':
+          description: Cart by customer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CartData'
+        '500':
+          description: Server error
+
+  /carts/updateqty:
+    post:
+      tags:
+        - Carts
+      summary: Update cart quantity
+      description: Update quantity of product in cart using type = add or remove.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartQtyRequest'
+      responses:
+        '200':
+          description: Quantity updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicOkResponse'
+        '500':
+          description: Server error
+
+  /carts/confirm:
+    post:
+      tags:
+        - Carts
+      summary: Confirm cart
+      description: Confirm checkout or mark cart as confirmed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmCartRequest'
+      responses:
+        '200':
+          description: Cart confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicMessageResponse'
+        '500':
+          description: Server error
+
+  /carts/all-history:
+    get:
+      tags:
+        - Cart Admin
+      summary: Get all order history
+      description: Admin only. Returns all confirmed and unconfirmed cart history across all customers.
+      responses:
+        '200':
+          description: All order history list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AllOrderHistoryRow'
+        '401':
+          description: No token
+        '403':
+          description: Forbidden
+        '500':
+          description: Server error
+
+  /carts/{cartId}:
+    delete:
+      tags:
+        - Carts
+      summary: Delete cart
+      description: Delete cart by cart id.
+      parameters:
+        - in: path
+          name: cartId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cart deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicMessageResponse'
+        '500':
+          description: Server error
+
+  /carts/{cartId}/{pdId}:
+    delete:
+      tags:
+        - Carts
+      summary: Delete cart detail
+      description: Delete product from cart detail.
+      parameters:
+        - in: path
+          name: cartId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: pdId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cart detail deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasicOkResponse'
+        '500':
+          description: Server error
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        pdId:
+          type: integer
+          example: 1
+        pdName:
+          type: string
+          example: Naruto Figure
+        pdPrice:
+          type: number
+          example: 1990
+        pdRemark:
+          type: string
+          example: Anime collectible figure
+        pdTypeId:
+          type: integer
+          example: 3
+        brandId:
+          type: integer
+          example: 1
+        image:
+          type: string
+          example: /uploadsproducts/1720000000.jpg
+        brand:
+          $ref: '#/components/schemas/Brand'
+        pdt:
+          $ref: '#/components/schemas/ProductType'
+
+    ProductMultipartInput:
+      type: object
+      properties:
+        pdName:
+          type: string
+          example: Naruto Figure
+        pdPrice:
+          type: number
+          example: 1990
+        pdRemark:
+          type: string
+          example: Anime collectible figure
+        pdTypeId:
+          type: integer
+          example: 3
+        brandId:
+          type: integer
+          example: 1
+        image:
+          type: string
+          format: binary
+      required:
+        - pdName
+        - pdPrice
+        - pdRemark
+        - pdTypeId
+        - brandId
+
+    ProductUpdateResponse:
+      type: object
+      properties:
+        pdName:
+          type: string
+          example: Naruto Figure Updated
+        pdPrice:
+          type: number
+          example: 2500
+        pdRemark:
+          type: string
+          example: Updated remark
+        pdTypeId:
+          type: integer
+          example: 3
+        brandId:
+          type: integer
+          example: 1
+        message:
+          type: string
+          example: update success
+
+    Brand:
+      type: object
+      properties:
+        brandId:
+          type: integer
+          example: 1
+        brandName:
+          type: string
+          example: Bandai
+
+    ProductType:
+      type: object
+      properties:
+        pdTypeId:
+          type: integer
+          example: 3
+        pdTypeName:
+          type: string
+          example: Anime
+
+    MemberRegister:
+      type: object
+      properties:
+        memEmail:
+          type: string
+          example: user@mail.com
+        memName:
+          type: string
+          example: user01
+        password:
+          type: string
+          example: 123456
+      required:
+        - memEmail
+        - memName
+        - password
+
+    MemberRegisterResponse:
+      type: object
+      properties:
+        memEmail:
+          type: string
+          example: user@mail.com
+        memName:
+          type: string
+          example: user01
+        message:
+          type: string
+          example: Register Success
+        regist:
+          type: boolean
+          example: true
+        datetime:
+          type: string
+          example: '2026-03-30T02:00:00.000Z'
+
+    MemberLogin:
+      type: object
+      properties:
+        loginName:
+          type: string
+          example: user@mail.com
+        password:
+          type: string
+          example: 123456
+      required:
+        - loginName
+        - password
+
+    MemberLoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Login Success
+        login:
+          type: boolean
+          example: true
+
+    MemberDetailResponse:
+      type: object
+      properties:
+        memEmail:
+          type: string
+          example: user@mail.com
+        memName:
+          type: string
+          example: user01
+        dutyId:
+          type: integer
+          example: 1
+        avatar:
+          type: string
+          example: /uploads/1747709310663.jpg
+        role:
+          type: string
+          example: member
+        login:
+          type: boolean
+          example: true
+
+    MemberLogoutResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Logout Success
+        login:
+          type: boolean
+          example: false
+
+    UploadAvatarResponse:
+      type: object
+      properties:
+        avatar:
+          type: string
+          example: /uploads/1747709310663.jpg
+
+    MemberUpdateProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          example: ModelJUser
+        password:
+          type: string
+          example: 123456
+        avatar:
+          type: string
+          format: binary
+
+    BasicMemberMessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: updated
+
+    MemberAdminRow:
+      type: object
+      properties:
+        memEmail:
+          type: string
+          example: admin@gmail.com
+        memName:
+          type: string
+          example: Admin User
+        dutyId:
+          type: integer
+          example: 1
+        avatar:
+          type: string
+          example: /uploads/1747709310663.jpg
+        role:
+          type: string
+          enum:
+            - admin
+            - member
+          example: admin
+
+    UpdateMemberRoleRequest:
+      type: object
+      properties:
+        memEmail:
+          type: string
+          example: user@mail.com
+        role:
+          type: string
+          enum:
+            - admin
+            - member
+          example: admin
+      required:
+        - memEmail
+        - role
+
+    UpdateMemberRoleResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Update role success
+        data:
+          type: object
+          properties:
+            memEmail:
+              type: string
+              example: user@mail.com
+            memName:
+              type: string
+              example: user01
+            role:
+              type: string
+              enum:
+                - admin
+                - member
+              example: admin
+
+    CartCustomerRequest:
+      type: object
+      properties:
+        cusId:
+          type: string
+          example: user@mail.com
+      required:
+        - cusId
+
+    CartByCustomerRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          example: user@mail.com
+      required:
+        - id
+
+    CartDetailRequest:
+      type: object
+      properties:
+        cartId:
+          type: string
+          example: 202603290001
+        pdId:
+          type: integer
+          example: 1
+        pdPrice:
+          type: number
+          example: 1990
+      required:
+        - cartId
+        - pdId
+        - pdPrice
+
+    CartQtyRequest:
+      type: object
+      properties:
+        cartId:
+          type: string
+          example: 202603290001
+        pdId:
+          type: integer
+          example: 1
+        type:
+          type: string
+          enum:
+            - add
+            - remove
+          example: add
+      required:
+        - cartId
+        - pdId
+        - type
+
+    ConfirmCartRequest:
+      type: object
+      properties:
+        cartId:
+          type: string
+          example: 202603290001
+      required:
+        - cartId
+
+    CheckCartResponse:
+      type: object
+      properties:
+        cartExist:
+          type: boolean
+          example: true
+        cartId:
+          type: string
+          nullable: true
+          example: 202603290001
+
+    AddCartResponse:
+      type: object
+      properties:
+        cartOK:
+          type: boolean
+          example: true
+        messageAddCart:
+          type: string
+          example: 202603290001
+
+    AddCartDtlResponse:
+      type: object
+      properties:
+        cartDtlOK:
+          type: boolean
+          example: true
+        messageAddCartDtl:
+          type: string
+          example: 202603290001
+
+    CartSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 202603290001
+        qty:
+          type: integer
+          example: 3
+        money:
+          type: number
+          example: 5970
+
+    CartData:
+      type: object
+      properties:
+        row_number:
+          type: integer
+          example: 1
+        cartId:
+          type: string
+          example: 202603290001
+        cusId:
+          type: string
+          example: user@mail.com
+        cartDate:
+          type: string
+          example: '2026-03-29T10:00:00.000Z'
+        cartCf:
+          type: boolean
+          example: false
+        sqty:
+          type: integer
+          example: 3
+        sprice:
+          type: number
+          example: 5970
+
+    CartDetailRow:
+      type: object
+      properties:
+        row_number:
+          type: integer
+          example: 1
+        pdId:
+          type: string
+          example: '1'
+        pdName:
+          type: string
+          example: Naruto Figure
+        qty:
+          type: integer
+          example: 2
+        price:
+          type: number
+          example: 1990
+
+    AllOrderHistoryRow:
+      type: object
+      properties:
+        row_number:
+          type: integer
+          example: 1
+        cartId:
+          type: string
+          example: 202603300001
+        cartDate:
+          type: string
+          example: '2026-03-30T10:00:00.000Z'
+        cartCf:
+          type: boolean
+          example: true
+        cusId:
+          type: string
+          example: user@mail.com
+        memName:
+          type: string
+          example: user01
+        role:
+          type: string
+          enum:
+            - admin
+            - member
+          example: member
+        sqty:
+          type: integer
+          example: 4
+        sprice:
+          type: number
+          example: 7960
+
+    BasicOkResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+
+    BasicMessageResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: confirmed
